@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hive/hive.dart';
+import 'package:to_do_app/data/database.dart';
 import 'package:to_do_app/utils/dialog_box.dart';
 import 'package:to_do_app/utils/todo_tile.dart';
 
@@ -10,16 +12,30 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  final _myBox = Hive.box('mybox');
+  ToDoDatabase db = ToDoDatabase();
   final _controller = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    if (_myBox.get("TODOLIST") == null) {
+      db.createInitialData();
+    } else {
+      db.loadData();
+    }
+  }
+
   void saveNewTask() {
     setState(() {
-      todoList.add([_controller.text, false]);
+      db.todoList.add([_controller.text, false]);
       _controller.clear();
     });
     Navigator.of(context).pop();
+    db.updateDatabase();
   }
 
-  canselNewTask() {
+  void canselNewTask() {
     Navigator.of(context).pop();
   }
 
@@ -35,20 +51,18 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  List todoList = [
-    ["Ovqatlanish", false],
-    ["O'qishga borish", false],
-  ];
   void checkBoxChanged(bool? value, int index) {
     setState(() {
-      todoList[index][1] = !todoList[index][1];
+      db.todoList[index][1] = !db.todoList[index][1];
     });
+    db.updateDatabase();
   }
 
   void deleteTask(int index) {
     setState(() {
-      todoList.removeAt(index);
+      db.todoList.removeAt(index);
     });
+    db.updateDatabase();
   }
 
   @override
@@ -57,18 +71,18 @@ class _HomeScreenState extends State<HomeScreen> {
       backgroundColor: Colors.teal[200],
       appBar: AppBar(
         backgroundColor: Colors.teal[600],
-        title: Text(
+        title: const Text(
           "TO DO APP",
           style: TextStyle(color: Colors.white, fontSize: 24),
         ),
         centerTitle: true,
       ),
       body: ListView.builder(
-        itemCount: todoList.length,
+        itemCount: db.todoList.length,
         itemBuilder: (BuildContext context, int index) {
           return TodoTile(
-            taskName: todoList[index][0],
-            taskCompleted: todoList[index][1],
+            taskName: db.todoList[index][0],
+            taskCompleted: db.todoList[index][1],
             onChanged: (value) => checkBoxChanged(value, index),
             onDelete: (context) => deleteTask(index),
           );
@@ -77,7 +91,7 @@ class _HomeScreenState extends State<HomeScreen> {
       floatingActionButton: FloatingActionButton(
         backgroundColor: Colors.white,
         onPressed: addTodo,
-        child: Icon(Icons.add),
+        child: const Icon(Icons.add),
       ),
     );
   }
