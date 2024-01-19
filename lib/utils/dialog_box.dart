@@ -18,7 +18,7 @@ class DialogBox extends StatelessWidget {
     return AlertDialog(
       backgroundColor: Colors.white,
       content: SizedBox(
-        height: 130,
+        height: 172,
         child: Column(
           children: [
             Text(

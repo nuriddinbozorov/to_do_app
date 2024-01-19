@@ -37,11 +37,17 @@ class _HomeScreenState extends State<HomeScreen> {
 
   List todoList = [
     ["Ovqatlanish", false],
-    ["O'qishga borish", true],
+    ["O'qishga borish", false],
   ];
   void checkBoxChanged(bool? value, int index) {
     setState(() {
       todoList[index][1] = !todoList[index][1];
+    });
+  }
+
+  void deleteTask(int index) {
+    setState(() {
+      todoList.removeAt(index);
     });
   }
 
@@ -64,6 +70,7 @@ class _HomeScreenState extends State<HomeScreen> {
             taskName: todoList[index][0],
             taskCompleted: todoList[index][1],
             onChanged: (value) => checkBoxChanged(value, index),
+            onDelete: (context) => deleteTask(index),
           );
         },
       ),
